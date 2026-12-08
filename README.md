@@ -1,8 +1,8 @@
 # Token Launch Radar
 
 [![Token Launch Radar on make.fun](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounties/token-radar-01)
-[![Rank](https://github.com/__OWNER__/__REPO__/actions/workflows/makefun-rank/badge.svg)](https://make.fun/bounties/token-radar-01)
-[![Reward](https://github.com/__OWNER__/__REPO__/actions/workflows/makefun-reward/badge.svg)](https://make.fun/bounties/token-radar-01)
+[![Rank](https://github.com/khaw22/token-radar-01/actions/workflows/makefun-rank/badge.svg)](https://make.fun/bounties/token-radar-01)
+[![Reward](https://github.com/khaw22/token-radar-01/actions/workflows/makefun-reward/badge.svg)](https://make.fun/bounties/token-radar-01)
 
 An entry to [Build the best token launch radar](https://make.fun/bounties/token-radar-01) on make.fun.
 
