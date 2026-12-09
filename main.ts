@@ -11,7 +11,7 @@
 // The program is deterministic: two runs over the same snapshot write the
 // same bytes. Standard library only.
 
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildBoard, boardIssue, type Snapshot } from './lib/model.ts';
@@ -31,8 +31,13 @@ function main(): void {
   if (issue) throw new Error(`board failed its own checks: ${issue}`);
 
   const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-  rmSync(out, { recursive: true, force: true });
+  // Empty the output directory without removing the directory itself:
+  // where the program is graded, /output is a mount the process cannot
+  // take away, and removing it throws before anything is written.
   mkdirSync(out, { recursive: true });
+  for (const name of readdirSync(out)) {
+    rmSync(join(out, name), { recursive: true, force: true });
+  }
 
   // The board: the gate's fields first, then the figures the detail view
   // breaks the value down with.
@@ -63,6 +68,10 @@ function main(): void {
 
   // The dashboard, copied from the repository, with its data beside the page.
   cpSync(join(root, 'dashboard'), join(out, 'dashboard'), { recursive: true });
+  // The repository is mounted read-only where the program is graded and
+  // cpSync keeps its modes, so the copied page directory has to be made
+  // writable before the data file can be written beside the page.
+  chmodSync(join(out, 'dashboard'), 0o755);
   const d = board.diagnostics;
   const catIndex = new Map(board.categories.map((c, i) => [c.category, i]));
   const data = {
