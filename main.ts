@@ -1,7 +1,8 @@
 // Token Launch Radar — the entrypoint (Node 22, standard library only).
 //
 // Reads the sealed snapshot (/input/snapshot.json, or --input <file|dir>), values every pre-token
-// protocol with the peer-fit model in lib/model.ts, and writes the hand-in to the output directory:
+// protocol with the robust peer-fit model in lib/model.ts, and writes the hand-in to the output
+// directory:
 //   board.json    the ranked board the gate checks
 //   data.js       the dashboard's dataset, written beside dashboard/ and read by it with no network
 //   dashboard/    this repository's dashboard, copied
@@ -81,8 +82,19 @@ for (const name of shots) {
 // The dossier goes last: the scorer rebuilds it from this output and compares bytes.
 writeFileSync(join(out, 'dossier.json'), buildDossier(out, { text_max_bytes: TEXT_MAX_BYTES, screenshots: SCREENSHOT_CAPS, dashboard: DASHBOARD_CAPS }));
 
+// Verify what was actually written, not what was meant to be written: re-read the board from the
+// output directory and hold it to the same gate invariants, and hold the dossier to the kit's byte
+// cap, so a hand-in the scorer would refuse fails here first, where it can still be fixed.
+const DOSSIER_MAX_BYTES = 1_572_864;
+const written = JSON.parse(readFileSync(join(out, 'board.json'), 'utf8')) as { rows: typeof board };
+const writtenIssue = boardIssue(written.rows, snapshot);
+if (writtenIssue !== null) fail(`the board on disk is not the board the gate takes: ${writtenIssue}`);
+const dossierBytes = statSync(join(out, 'dossier.json')).size;
+if (dossierBytes > DOSSIER_MAX_BYTES) fail(`dossier.json is ${dossierBytes} bytes, past the kit's ${DOSSIER_MAX_BYTES}-byte cap`);
+
 process.stdout.write(
   `token radar: ${snapshot.protocols.length} protocols read, ${radar.comparables} comparables fitted, ${board.length} rows ranked ` +
     `(${snapshot.watchlist.length} watchlist, ${radar.early_size} early, ${radar.screened_out} derivative products set aside)\n` +
-    `token radar: wrote board.json, data.js, dashboard/ (${dashFiles.length} files), screenshots/ (${shots.length} images) and dossier.json under ${out}\n`,
+    `token radar: wrote board.json, data.js, dashboard/ (${dashFiles.length} files), screenshots/ (${shots.length} images) and dossier.json under ${out}\n` +
+    `token radar: verified the written board against the gate's invariants; dossier.json is ${dossierBytes} bytes\n`,
 );
