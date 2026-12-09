@@ -1,100 +1,97 @@
-# Token Launch Radar
+# Token Launch Radar — radar-3
 
-[![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
-[![rank](https://make.fun/badge/token-radar-01/khaw22/token-radar-01/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
-[![reward](https://make.fun/badge/token-radar-01/khaw22/token-radar-01/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounties/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![rank](https://make.fun/badge/token-radar-01/khaw22/token-radar-01/rank.svg)](https://make.fun/bounties/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![reward](https://make.fun/badge/token-radar-01/khaw22/token-radar-01/reward.svg)](https://make.fun/bounties/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 
-An entry to [Build the best token launch radar](https://make.fun/bounties/token-radar-01) on make.fun.
+**Which pre-token protocol is worth farming next, and what do you do about it?**
+This entry reads the sealed DefiLlama snapshot the bounty ships (758 protocols,
+fetched 2026-11-14), works out which of them still record no token and are not a
+wrapped or staked product of one that trades, ranks those by what their launch
+would be worth, and hands in a dashboard that shows the board, a detail view for
+every protocol, and the six concrete steps to farm each one.
 
-Most launch trackers list protocols that already have a token and call it a day. This radar does the
-opposite: it scans the sealed DefiLlama snapshot (758 protocols, 14 November 2026), keeps only the
-protocols whose record carries **no token at all**, throws out the wrapped, staked and bridged
-products of tokens that already trade, and then answers the two questions a farmer actually has:
-*what would this token be worth if it launched on today's record — and what do I do, concretely,
-before it does?*
+## The screen
 
-This is radar-3: the same maximal screen as before, rebuilt around a robust fit whose quality the
-page itself states, growth read against each protocol's own category, and farm plans that react to
-the protocol in front of them instead of repeating a template.
+- 758 protocols at or above $5,000,000 TVL.
+- 342 record no token (no CoinGecko id, no symbol).
+- 144 of those are set aside as derivative products — the bridge, canonical
+  bridge, liquid staking, liquid restaking, restaked BTC and CEX categories,
+  versioned re-launches, exchange house products, and names carrying a whole
+  word *wrapped*, *staked* or *staking*. A wrapped token is not a launch still
+  to come.
+- **198 are ranked**, and all 40 watchlist protocols are among them.
 
-## The model — radar-3, a robust peer fit that shows its own error bars
+## The value model
 
-1. **Comparables.** 416 protocols in the snapshot carry a token record; the 128 of those that also
-   carry a recorded market capitalisation are the evidence. In log space their market caps track
-   TVL along one fitted line: `ln mcap = a + b · ln TVL`.
-2. **A robust line, not a pulled one.** The fit is Huber IRLS — iteratively reweighted least
-   squares that downweights the mega-cap outliers instead of letting a handful of them drag the
-   line. The fitted slope is **0.551**: size is discounted, as the market discounts it. The program
-   publishes its own diagnostics rather than asking to be trusted: residual spread **σ ≈ 2.09** in
-   log space, a median absolute miss of **×3.5**, and **57% of comparables inside the band** the
-   dashboard shows. On this snapshot the flat line is the market's own shape — the model's job is
-   to say so, with the evidence attached.
-3. **Category shift.** Each category moves the line by the median of its members' robust
-   residuals, shrunk toward zero by n/(n+6) when the category has few traded members, so a thin
-   category cannot invent a premium.
-4. **Growth, read relatively.** A subject's 7-day TVL change is measured against its own
-   category's median week, not against zero: +5% in a category where every peer grew +20% is
-   weakness, and the model reads it that way. A protocol that reports no change is counted as
-   having its category's typical week — neutral, not zero.
-5. **Maturity.** How long a protocol has already run with no token still counts, worth up to
-   +20% over four years.
-6. **Ranges, not fake precision.** Beside every value sits the band where the comparables' own
-   pricing actually spreads, with a confidence grade (A/B/C) per row. Where the market disagrees
-   about protocols like this one, the dashboard says so.
+Protocols whose tokens already trade are the evidence: 128 of them carry both a
+market cap and a TVL. A **Huber IRLS peer fit** — least squares that downweights
+the outliers a plain line would chase — fits log market cap on log TVL:
 
-The board ranks **198 protocols**: the full 40-protocol watchlist plus every other pre-token
-protocol in the snapshot that passes the same screen (144 derivative products of already-traded
-tokens are set aside). Each row carries its implied value, its range, and a six-step farm plan.
+```
+log value = 6.4732 + 0.5513 × log TVL
+```
 
-## Farm plans that react to the protocol
+Each category then shifts the line by the median of its own peers' residuals,
+shrunk by n/(n+6) so a category with one traded peer borrows most of the
+market's line instead of inventing its own. Two readings of the snapshot's own
+figures adjust the result:
 
-Every plan has six steps, each with what it costs and how long it takes, written from a playbook
-for the protocol's category and sized for a small wallet. Radar-3 makes the plan answer to the
-protocol's own record:
+- **Growth is read against the category.** A protocol's clamped 7-day change
+  minus its category's median week: +5% in a category where every peer grew
+  20% counts as falling behind. An unreported week counts as a typical one.
+- **Maturity** adds up to +20% across four years of running with no token.
 
-- **Timing follows the protocol's week.** A fast-growing protocol (≥ +10% on the week) gets a
-  *set up this week* clause in its core step; a shrinking one (≤ −10%) gets *half size first*.
-- **Multi-chain protocols get a second-chain funding step** instead of pretending one chain is
-  the whole footprint.
-- **Risk curators and capital allocators get their own branch** — vault review and curator
-  diligence steps, not a lending template with the name swapped.
+Fit quality is computed by the program and printed on the dashboard, not
+asserted: **σ 2.0944** of log scatter, a **typical miss of ×3.5**, and **76.6%
+of traded peers land inside the range the board prints for them**. The line is
+flat because the market's own launches are flat against TVL; the radar says so.
+Ranges are each category's own scatter blended toward the market's, and
+confidence follows the evidence — A needs eight or more traded peers and a
+tight scatter, and on this snapshot no category earns one; the honest top
+grade here is B.
 
-Two protocols in one category no longer receive near-identical plans.
+## Farm plans
+
+Every row carries six steps generated from the protocol's own figures — its
+category's playbook (lending loops, LP ranges, vault deposits, curator and
+allocator branches, RWA onboarding, CDP minting, trading cadence, chain use),
+its chains (a second-chain funding step for multi-chain protocols, depth for
+single-chain ones), its size (the starting stake follows its TVL), and its
+week (the timing clause: growing against peers → set up this week; shrinking →
+half size first). Each step names what it costs and how long it takes. The
+dashboard's detail view regenerates the same plan from the same templates, so
+the plan a reader sees is the plan the board hands in.
 
 ## The dashboard
 
-`dashboard/` is a static page that renders entirely offline from the `data.js` the program writes:
-a sortable, filterable board (category, chain, minimum value, watchlist-only, search — plus a
-*growth vs category* sort), a detail view per protocol with the full valuation breakdown, the
-range bar and the complete farm plan, and a model view that shows the fit, its quality
-diagnostics, the per-category table with each category's median week, and the largest comparables
-with the market's own figures.
+A static page (`dashboard/`) that renders with no network: a sortable,
+filterable board, a detail view per protocol with the full valuation
+breakdown and a range bar, and a model view carrying the fit-quality section
+and the per-category table. Its source is written to be read whole — the
+dossier shows every file.
 
-## Run it
+## Running it
 
-Node 22, standard library only:
-
-```sh
+```
 mkdir -p out
-MAKEFUN_OUTPUT_DIR=out node main.ts --input snapshot.json
+MAKEFUN_OUTPUT_DIR=out node main.ts --input <kit>/input/snapshot.json
 ```
 
-`--input` takes the snapshot file or the directory holding it; without `MAKEFUN_OUTPUT_DIR` the
-program writes to `/output`, as the grader mounts it. The program is deterministic — no clock, no
-randomness, no network — so repeated runs write identical bytes (a full run takes ~0.4 s).
-Outputs: `board.json`, `data.js`, `dashboard/`, `screenshots/`, and `dossier.json` (built with
-the vendored `buildDossier`).
+Node 22.18 or later, standard library only. The program writes `board.json`,
+the dashboard with its `data.js`, the screenshots and `dossier.json` to the
+output directory, verifies its own board against the gate's invariants
+(coverage, ranks, ordering, step lengths, dossier cap) before reporting
+success, and is deterministic: two runs write the same bytes.
 
 ## Layout
 
-- `main.ts` — the entrypoint: snapshot in, hand-in out. Before reporting success it re-reads the
-  board it just wrote and holds it to the gate's invariants (coverage, ranks, monotonic values,
-  six costed steps per row) and the dossier to the kit's byte cap.
-- `lib/model.ts` — the screen, the robust peer fit, the farm playbooks, the board.
-- `vendor/makefun-board.ts` — the competition's dossier builder, vendored from the kit.
-- `dashboard/` — the static page (board, detail, model views).
-- `screenshots/` — the board, a detail view, and a filtered board, rendered from the program's own output.
-
-## License
-
-MIT — see `LICENSE`.
+- `main.ts` — the program: snapshot in, board + dashboard + dossier out.
+- `lib/model.ts` — the screen, the robust peer fit, the adjustments, the
+  farm-plan generator, and the board's self-checks.
+- `dashboard/` — the page: `index.html`, `app.css`, `app.js`, and the
+  `data.js` the program writes beside it at run time.
+- `screenshots/` — the board, a detail view (OnRe, rank 9, confidence B,
+  9 traded RWA comparables) and the filtered Lending view, rendered from the
+  program's own output at 1440×1440.
+- `vendor/makefun-board.ts` — the kit's dossier library, byte for byte.
